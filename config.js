@@ -1,0 +1,9 @@
+module.exports={
+    db:{
+        host:'localhost',
+        use:'',
+        password:'',
+        database:'mydb',
+        port:27017
+    }
+}

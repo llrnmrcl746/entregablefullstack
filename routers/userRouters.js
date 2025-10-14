@@ -7,7 +7,7 @@ router.get(`/`,usersControllers.getAllUsers)
 
 router.get(`/:id`, usersControllers.getUser)
 
-router.post(`/`,usersControllers.createUser)
+router.post(`/register`,usersControllers.createUser)
 
 router.put(`/:id`,usersControllers.updateUser)
 
