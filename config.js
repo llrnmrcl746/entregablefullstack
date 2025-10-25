@@ -3,7 +3,7 @@ module.exports={
         host:'localhost',
         use:'',
         password:'',
-        database:'mydb',
+        database:'novasalud',
         port:27017
     }
 }

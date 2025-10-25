@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const User = require('../models/User');
 
 const ALGORITHM = 'aes-256-cbc';
-const IV_LENGTH = 16; // 16 bytes = 128 bits
+const IV_LENGTH = 16; 
 
 function decryptToken(encryptedToken) {
   try {
@@ -26,17 +26,11 @@ exports.verifyToken = async (req, res, next) => {
   try {
     const encryptedToken = req.cookies.token;
     if (!encryptedToken)
-      return res.status(401).json({ mensaje: "No autenticado ❌" });
-
-    // 1️⃣ Descifrar el token (recuperamos el JWT original)
+      return res.status(401).json({ mensaje: "No autenticado" });
     const decryptedToken = decryptToken(encryptedToken);
     if (!decryptedToken)
-      return res.status(403).json({ mensaje: "Token inválido ❌" });
-
-    // 2️⃣ Verificar la validez y expiración del JWT
+      return res.status(403).json({ mensaje: "Token inválido" });
     const decoded = jwt.verify(decryptedToken, process.env.JWT_SECRET);
-
-    // 3️⃣ Buscar usuario (opcional, si lo necesitas en req.user)
     req.user = await User.findById(decoded.id).select('email role');
     next();
 
@@ -44,11 +38,10 @@ exports.verifyToken = async (req, res, next) => {
     console.error('Error en verifyToken:', error.message);
 
     if (error.name === 'TokenExpiredError') {
-      // 🔥 Token expiró → eliminar cookie
       res.clearCookie('token');
       return res.status(401).json({ mensaje: "Sesión expirada ⏰" });
     }
 
-    return res.status(401).json({ mensaje: "Token inválido o expirado ❌" });
+    return res.status(401).json({ mensaje: "Token inválido o expirado" });
   }
 };

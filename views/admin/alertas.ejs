@@ -1,0 +1,123 @@
+<%- include('../partials/header', { title: 'Alertas - Nova Salud' }) %>
+<%- include('../partials/sidebar-admin') %>
+
+<style>
+  main {
+    color: #e0e0e0;
+    background: #0d0d0d;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .content-wrapper {
+    width: 100%;
+    max-width: 800px;
+  }
+
+  h1.h2 {
+    color: #00c896;
+    text-shadow: 0 0 6px rgba(0,200,150,0.6);
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .alert {
+    border-radius: 10px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .alert-warning {
+    background-color: #1a2a1a;
+    border-color: #007f4f;
+    color: #a6f0c6;
+  }
+
+  .alert-success {
+    background-color: #102010;
+    border-color: #005c33;
+    color: #8de2b2;
+  }
+
+  .list-group {
+    max-height: 350px;
+    overflow-y: auto;
+    border-radius: 10px;
+    border: 1px solid #2c2c2c;
+    background-color: #121b12;
+    margin-top: 1rem;
+  }
+
+  .list-group-item {
+    background-color: #121b12;
+    border: none;
+    border-bottom: 1px solid #2c2c2c;
+    color: #cdecd6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+    transition: 0.2s;
+  }
+
+  .list-group-item:last-child {
+    border-bottom: none;
+  }
+
+  .list-group-item:hover {
+    background-color: #1a2a1a;
+  }
+
+  .badge {
+    font-size: 0.8rem;
+    background-color: #00c896;
+    color: #0b0b0b;
+    border-radius: 6px;
+    padding: 0.35em 0.6em;
+  }
+
+  .list-group::-webkit-scrollbar {
+    width: 6px;
+  }
+  .list-group::-webkit-scrollbar-thumb {
+    background-color: #00c896;
+    border-radius: 3px;
+  }
+  .list-group::-webkit-scrollbar-track {
+    background-color: #121b12;
+  }
+</style>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+  <div class="content-wrapper">
+    <h1 class="h2">Alertas del Sistema</h1>
+
+    <% if (alertas && alertas.length > 0) { %>
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>Estos productos necesitan reposición inmediata.</span>
+      </div>
+
+      <ul class="list-group">
+        <% alertas.forEach(a => { %>
+          <li class="list-group-item">
+            <span><i class="bi bi-capsule me-2"></i><%= a.mensaje %></span>
+            <span class="badge"><i class="bi bi-exclamation-lg"></i></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>No hay alertas de stock actualmente.</span>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

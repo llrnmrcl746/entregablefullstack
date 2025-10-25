@@ -1,0 +1,173 @@
+<%- include('../partials/header', { title: 'Entradas de Productos - Nova Salud' }) %>
+<%- include('../partials/sidebar-admin') %>
+
+<style>
+  main {
+    background-color: #0b0b0b;
+    min-height: 100vh;
+    padding-top: 2rem;
+    color: #e0e0e0;
+  }
+
+  h2 {
+    color: #00b06b;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-card {
+    background-color: #111;
+    border: 1px solid rgba(0, 176, 107, 0.3);
+    box-shadow: 0 0 15px rgba(0, 176, 107, 0.1);
+    border-radius: 10px;
+    padding: 20px;
+    color: #fff;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #cdecd6;
+  }
+
+  .form-select,
+  .form-control {
+    background-color: #181818;
+    border: 1px solid rgba(0, 176, 107, 0.2);
+    color: #e0e0e0;
+  }
+
+  .form-select option {
+    background-color: #181818;
+    color: #e0e0e0;
+  }
+
+  .btn-success {
+    background-color: #00b06b;
+    border: none;
+    transition: 0.2s;
+  }
+  .btn-success:hover {
+    background-color: #00c97b;
+  }
+
+  .table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid rgba(0,176,107,0.2);
+  }
+
+  .table-dark {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table-dark th,
+  .table-dark td {
+    padding: 0.5rem;
+    border-bottom: 1px solid rgba(0,176,107,0.2);
+    color: #e0e0e0;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  .table-dark thead th {
+    position: sticky;
+    top: 0;
+    background-color: #007a4f !important; 
+    color: #e0e0e0 !important;
+    z-index: 2;
+    }
+  .table-dark tbody tr {
+    background-color: #181818;
+  }
+
+  .table-dark tbody tr:hover {
+    background-color: rgba(0,176,107,0.1);
+  }
+
+  .table-container::-webkit-scrollbar {
+    width: 6px;
+  }
+  .table-container::-webkit-scrollbar-thumb {
+    background-color: #00b06b;
+    border-radius: 3px;
+  }
+  .table-container::-webkit-scrollbar-track {
+    background-color: #0b0b0b;
+  }
+
+  h4 {
+    color: #00b06b;
+    margin-bottom: 1rem;
+  }
+</style>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+  <div class="container mt-4">
+    <h2>Registrar Entrada de Productos</h2>
+
+    <div class="form-card mb-4">
+      <form action="/admin/entradas" method="POST" id="entradaForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label">Producto</label>
+            <select name="productoId" class="form-select" required>
+              <option value="">Seleccione un producto</option>
+              <% if (productos && productos.length > 0) { %>
+                <% productos.forEach(p => { %>
+                  <option value="<%= p._id %>">
+                    <%= p.nombre %> — Stock actual: <%= p.stock %>
+                  </option>
+                <% }) %>
+              <% } else { %>
+                <option disabled>(Sin productos disponibles)</option>
+              <% } %>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Cantidad a agregar</label>
+            <input type="number" name="cantidad" class="form-control" min="1" required>
+          </div>
+
+          <div class="col-md-4">
+            <button type="submit" class="btn btn-success w-100">
+              <i class="bi bi-box-arrow-in-down me-1"></i> Registrar Entrada
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <h4>Últimas Entradas Registradas</h4>
+    <div class="table-container">
+      <table class="table-dark table-sm align-middle text-center">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!entradas || entradas.length === 0) { %>
+            <tr>
+              <td colspan="3" class="text-muted">No hay entradas registradas aún.</td>
+            </tr>
+          <% } else { %>
+            <% entradas.forEach(e => { %>
+              <tr>
+                <td><i class="bi bi-capsule me-1"></i> <%= (e.producto && e.producto.nombre) || '(Desconocido)' %></td>
+                <td>+<%= e.cantidad %></td>
+                <td><i class="bi bi-calendar-event me-1"></i> <%= new Date(e.fecha).toLocaleString('es-PE') %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

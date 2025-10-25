@@ -1,0 +1,449 @@
+<%- include('../partials/header', { title: 'Gestión de Productos - Nova Salud' }) %>
+<%- include('../partials/sidebar-admin') %>
+
+<style>
+main {
+  background: #0a0a0a;
+  color: #d4f8d4;
+  min-height: 100vh;
+  padding-top: 2rem;
+  font-family: 'Poppins', sans-serif;
+}
+.card {
+  background: #0d0d0d;
+  border: 1px solid rgba(0,255,120,0.15);
+  box-shadow: 0 0 20px rgba(0,255,100,0.1);
+}
+.tabla-oscura {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: #0b0b0b;
+  color: #d4f8d4;
+  text-align: center;
+}
+
+.tabla-oscura thead {
+  background-color: #011a0f;
+  color: #00ff73;
+}
+
+.tabla-oscura th, .tabla-oscura td {
+  border: 1px solid rgba(0,255,120,0.15);
+  vertical-align: middle;
+  padding: 0.75rem 0.5rem;
+}
+
+.tabla-oscura tbody tr:nth-child(odd) {
+  background-color: rgba(0,255,120,0.05);
+}
+
+.tabla-oscura tbody tr:hover {
+  background-color: rgba(0,255,120,0.15);
+  color: #00ff99;
+  cursor: pointer;
+}
+.btn-success {
+  background: linear-gradient(135deg, #004d26, #00ff73);
+  border: none;
+  color: #0a0a0a;
+  font-weight: 500;
+}
+.btn-success:hover {
+  background: linear-gradient(135deg, #00ff73, #008c3d);
+  color: #0a0a0a;
+}
+
+.btn-outline-secondary {
+  color: #00ff73;
+  border-color: #00ff73;
+}
+.btn-outline-secondary:hover {
+  background-color: rgba(0,255,120,0.1);
+  border-color: #00ff73;
+  color: #00ff73;
+}
+
+.btn-outline-info, .btn-outline-danger {
+  color: #00ff73;
+  border-color: #00ff73;
+}
+.btn-outline-info:hover {
+  background-color: rgba(0,255,120,0.1);
+  color: #00ffa0;
+}
+.btn-outline-danger:hover {
+  background-color: rgba(255,0,0,0.1);
+  color: #ff4444;
+}
+.modal-content {
+  background: #0b0b0b;
+  color: #d4f8d4;
+  border: 1px solid rgba(0,255,120,0.2);
+}
+.modal-header {
+  border-bottom: 1px solid rgba(0,255,120,0.1);
+}
+.modal-footer {
+  border-top: 1px solid rgba(0,255,120,0.1);
+}
+.form-control, .form-select {
+  background: #0d0d0d;
+  color: #d4f8d4;
+  border: 1px solid rgba(0,255,120,0.3);
+}
+.form-control:focus, .form-select:focus {
+  border-color: #00ff73;
+  box-shadow: 0 0 5px rgba(0,255,120,0.3);
+  background: #0d0d0d;
+  color: #d4f8d4;
+}
+h1, h2, h5, dt {
+  color: #00ff73;
+  text-shadow: 0 0 5px rgba(0,255,120,0.3);
+}
+.bi {
+  color: #00ff73;
+  transition: color 0.3s ease;
+}
+.bi:hover {
+  color: #00ffa0;
+}
+dd {
+  color: #b5f8b5;
+}
+.table-responsive {
+  overflow-x: auto;
+}
+::placeholder {
+  color: #66ff99;
+  opacity: 0.7;
+}
+.tabla-oscura thead th {
+    position: sticky;
+    top: 0; 
+    background-color: #000000; 
+    color: #009625; 
+    z-index: 10; 
+}
+.table-responsive {
+    max-height: 400px; 
+    overflow-y: auto;
+}
+.card-body.table-responsive {
+    max-height: 650px; 
+    overflow-y: auto;
+}
+</style>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h1 class="h2 text-success d-flex align-items-center">
+      <i class="bi bi-capsule me-2"></i> Gestión de Productos
+    </h1>
+    <button class="btn btn-success shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
+      <i class="bi bi-plus-circle"></i> Nuevo Producto
+    </button>
+  </div>
+
+  
+    <div class="card-body table-responsive">
+      <table class="tabla-oscura">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Stock</th>
+            <th>Precio Venta</th>
+            <th>Detalles</th>
+            <th>Eliminar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (productos && productos.length > 0) { %>
+            <% productos.forEach((p, index) => { %>
+              <tr>
+                <td><%= index + 1 %></td>
+                <td><%= p.codigo %></td>
+                <td><%= p.nombre %></td>
+                <td><%= p.categoria || '-' %></td>
+                <td><%= p.stock %></td>
+                <td>S/ <%= p.precioVenta.toFixed(2) %></td>
+                <td>
+                  <button 
+                    class="btn btn-sm btn-outline-info shadow-sm" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#modalDetallesProducto"
+                    data-producto='<%- JSON.stringify(p) %>'>
+                    <i class="bi bi-eye-fill"></i>
+                  </button>
+                </td>
+                <td>
+                  <button 
+                    class="btn btn-sm btn-outline-danger shadow-sm btn-eliminar"
+                    data-id="<%= p._id %>"
+                    data-nombre="<%= p.nombre %>">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="8" class="text-muted py-4">No hay productos registrados.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  
+</main>
+<div class="modal fade" id="modalNuevoProducto" tabindex="-1" aria-labelledby="modalNuevoProductoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <form id="formNuevoProducto">
+        <div class="modal-header bg-success bg-opacity-10 text-success border-0 rounded-top-4">
+          <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nuevo Producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Código:</label>
+              <input type="text" name="codigo" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nombre:</label>
+              <input type="text" name="nombre" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Categoría:</label>
+              <select name="categoria" class="form-select border-success shadow-sm" required>
+                <option value="" selected disabled>Seleccionar categoría</option>
+                <option>Analgesico</option>
+                <option>Antibiotico</option>
+                <option>Antiinflamatorio</option>
+                <option>Antialergico</option>
+                <option>Antigripal</option>
+                <option>Vitaminas</option>
+                <option>Suplemento</option>
+                <option>Antiparasitario</option>
+                <option>Antiacido</option>
+                <option>Dermatologico</option>
+                <option>Otros</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Unidad:</label>
+              <select name="unidad" class="form-select border-success shadow-sm" required>
+                <option value="" selected disabled>Seleccionar unidad</option>
+                <option>Tableta</option>
+                <option>Cápsula</option>
+                <option>Caja</option>
+                <option>Frasco</option>
+                <option>Ampolla</option>
+                <option>Sobre</option>
+                <option>Botella</option>
+                <option>Tubo</option>
+                <option>Blíster</option>
+                <option>Paquete</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Precio Compra:</label>
+              <input type="number" step="0.01" name="precioCompra" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Precio Venta:</label>
+              <input type="number" step="0.01" name="precioVenta" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Stock:</label>
+              <input type="number" name="stock" min="0" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Stock mínimo:</label>
+              <input type="number" name="stockMinimo" min="0" value="5" class="form-control border-success shadow-sm">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Lote:</label>
+              <input type="text" name="lote" class="form-control border-success shadow-sm">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Fecha Vencimiento:</label>
+              <input type="date" name="fechaVencimiento" class="form-control border-success shadow-sm" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Laboratorio:</label>
+              <input type="text" name="laboratorio" class="form-control border-success shadow-sm">
+            </div>
+          </div>
+        </div>
+
+        <div style="background-color: #000000;" class="modal-footer border-0 rounded-bottom-4">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success shadow-sm">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modalDetallesProducto" tabindex="-1" aria-labelledby="modalDetallesProductoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 650px;"> 
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-info bg-opacity-10 text-info border-0 rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-eye-fill"></i> Detalles del Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body px-4 py-3">
+        <dl class="row mb-0">
+          <dt class="col-sm-5 fw-semibold text-secondary">Código:</dt> <dd class="col-sm-7" id="detalleCodigo"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Nombre:</dt> <dd class="col-sm-7" id="detalleNombre"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Categoría:</dt> <dd class="col-sm-7" id="detalleCategoria"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Unidad:</dt> <dd class="col-sm-7" id="detalleUnidad"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Laboratorio:</dt> <dd class="col-sm-7" id="detalleLaboratorio"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Precio Compra:</dt> <dd class="col-sm-7" id="detallePrecioCompra"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Precio Venta:</dt> <dd class="col-sm-7" id="detallePrecioVenta"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Stock:</dt> <dd class="col-sm-7" id="detalleStock"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Stock Mínimo:</dt> <dd class="col-sm-7" id="detalleStockMinimo"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Lote:</dt> <dd class="col-sm-7" id="detalleLote"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Fecha Vencimiento:</dt> <dd class="col-sm-7" id="detalleFechaVencimiento"></dd>
+          <dt class="col-sm-5 fw-semibold text-secondary">Creado En:</dt> <dd class="col-sm-7" id="detalleCreadoEn"></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalEliminarProducto" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 bg-dark">
+      <div class="modal-header border-0 bg-danger bg-opacity-10 text-danger rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="textoEliminar" class="fw-semibold"></p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmarEliminar">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+  <div id="toastMensaje" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="mensajeBody"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formNuevoProducto');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+
+    try {
+      const res = await fetch('/admin/productos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const r = await res.json();
+
+      if (res.ok) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Producto agregado correctamente',
+          background: '#0b0b0b',
+          confirmButtonColor: '#28a745'
+        }).then(() => location.reload());
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error al guardar',
+          background: '#0b0b0b',
+          text: r.error || 'No se pudo guardar el producto.'
+        });
+      }
+    } catch {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error del servidor',
+        text: 'No se pudo conectar con el servidor.'
+      });
+    }
+  });
+ 
+  const modalDetalles = document.getElementById('modalDetallesProducto');
+  modalDetalles.addEventListener('show.bs.modal', event => {
+    const button = event.relatedTarget;
+    const producto = JSON.parse(button.getAttribute('data-producto'));
+
+    const set = (id, val) => document.getElementById(id).textContent = val || '-';
+
+    set('detalleCodigo', producto.codigo);
+    set('detalleNombre', producto.nombre);
+    set('detalleCategoria', producto.categoria);
+    set('detalleUnidad', producto.unidad);
+    set('detalleLaboratorio', producto.laboratorio);
+    set('detallePrecioCompra', `S/ ${producto.precioCompra?.toFixed(2)}`);
+    set('detallePrecioVenta', `S/ ${producto.precioVenta?.toFixed(2)}`);
+    set('detalleStock', producto.stock);
+    set('detalleStockMinimo', producto.stockMinimo);
+    set('detalleLote', producto.lote);
+    set('detalleFechaVencimiento', new Date(producto.fechaVencimiento).toLocaleDateString());
+    set('detalleCreadoEn', new Date(producto.creadoEn).toLocaleString());
+  });
+
+  let idEliminar = null;
+  const modalEliminar = new bootstrap.Modal(document.getElementById('modalEliminarProducto'));
+  document.querySelectorAll('.btn-eliminar').forEach(btn => {
+    btn.addEventListener('click', () => {
+      idEliminar = btn.dataset.id;
+      document.getElementById('textoEliminar').textContent = `¿Deseas eliminar el producto "${btn.dataset.nombre}"?`;
+      modalEliminar.show();
+    });
+  });
+
+  document.getElementById('confirmarEliminar').addEventListener('click', async () => {
+    try {
+      const res = await fetch(`/admin/productos/${idEliminar}/eliminar`, { method: 'POST' });
+      if(res.ok){
+        modalEliminar.hide();
+        mostrarToast('Producto eliminado correctamente', 'success');
+        setTimeout(() => location.reload(), 800);
+      } else {
+        mostrarToast('Error al eliminar el producto', 'danger');
+      }
+    } catch {
+      mostrarToast('Error de conexión', 'danger');
+    }
+  });
+}); 
+
+function mostrarToast(mensaje, tipo = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-bg-${tipo} border-0 show position-fixed bottom-0 end-0 m-3`;
+  toast.role = 'alert';
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">${mensaje}</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+</script>
+

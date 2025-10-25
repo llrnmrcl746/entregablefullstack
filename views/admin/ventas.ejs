@@ -1,0 +1,352 @@
+<%- include('../partials/header', { title: 'Historial de Ventas - Nova Salud' }) %>
+<%- include('../partials/sidebar-admin') %>
+<style>
+main {
+  background: radial-gradient(circle at top, #0a0a0a 0%, #050505 100%);
+  color: #d4f8d4;
+  min-height: 100vh;
+  padding-top: 2rem;
+  font-family: 'Poppins', sans-serif;
+}
+.card {
+  background: #0d0d0d;
+  border: 1px solid rgba(0,255,120,0.15);
+  border-radius: 1rem;
+  box-shadow: 0 0 25px rgba(0,255,100,0.08);
+}
+.table-container {
+  position: relative;
+  max-height: 66vh;
+  overflow-y: scroll;
+  overflow-x: hidden; 
+  border-radius: 1rem;
+  border: 1px solid rgba(0,255,120,0.25);
+  box-shadow: inset 0 0 15px rgba(0,255,120,0.05);
+}
+.tabla-oscura {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 0.95rem;
+  table-layout: fixed;
+}
+.tabla-oscura thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, #00381f 0%, #00190c 100%);
+  color: #00ff73;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+}
+.tabla-oscura th {
+  padding: 0.55rem 0.5rem; 
+  border-bottom: 1px solid rgba(0,255,120,0.25);
+}
+.tabla-oscura td {
+  padding: 0.9rem 0.75rem;
+  border-bottom: 1px solid rgba(0,255,120,0.07);
+  color: #baf7ba;
+  white-space: nowrap; 
+}
+.tabla-oscura tbody tr:nth-child(odd) {
+  background-color: rgba(0,255,120,0.03);
+}
+.tabla-oscura tbody tr:nth-child(even) {
+  background-color: rgba(0,255,120,0.015);
+}
+.tabla-oscura tbody tr:hover {
+  background: rgba(0,255,120,0.1);
+  color: #00ffa0;
+}
+.btn-success {
+  background: linear-gradient(135deg, #004d26, #00ff73);
+  border: none;
+  color: #0a0a0a;
+  font-weight: 600;
+}
+.btn-success:hover {
+  background: linear-gradient(135deg, #00ff73, #00994a);
+  color: #0a0a0a;
+}
+.btn-outline-info {
+  border: 1px solid rgba(0,255,120,0.4);
+  color: #00ff73;
+}
+.btn-outline-info:hover {
+  background: rgba(0,255,120,0.15);
+  color: #00ffa0;
+}
+.modal-content {
+  background: #0b0b0b;
+  color: #d4f8d4;
+  border: 1px solid rgba(0,255,120,0.2);
+  border-radius: 1rem;
+  box-shadow: 0 0 25px rgba(0,255,120,0.1);
+}
+.modal-header, .modal-footer {
+  border: none;
+}
+.modal-header h5 {
+  color: #00ff73;
+  font-weight: 600;
+}
+.btn-close {
+  filter: invert(65%) sepia(98%) saturate(700%) hue-rotate(90deg) brightness(120%) contrast(120%);
+  opacity: 0.9;
+}
+.form-control, .form-select {
+  background: #101010;
+  color: #d4f8d4;
+  border: 1px solid rgba(0,255,120,0.25);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #00ff73;
+  box-shadow: none;
+}
+h1, h5, dt {
+  color: #00ff73;
+}
+dd {
+  color: #b5f8b5;
+}
+.table-container::-webkit-scrollbar {
+  width: 10px;
+}
+.table-container::-webkit-scrollbar-thumb {
+  background: #00ff73;
+  border-radius: 10px;
+}
+.table-container::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::placeholder {
+  color: #66ff99;
+  opacity: 0.7;
+}
+.tabla-oscura th:first-child,
+.tabla-oscura td:first-child {
+  width: 4%; 
+  text-align: center;
+}
+#filtroFechas {
+  background: transparent;
+  padding: 0.5rem 1rem;
+}
+#filtroFechas .form-label {
+  color: #80ffb0;
+  font-size: 0.85rem;
+}
+#filtroFechas .form-control {
+  background: #0f0f0f;
+  color: #baf7ba;
+  border: 1px solid rgba(0,255,120,0.3);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  width: 160px;
+}
+#filtroFechas .form-control:focus {
+  border-color: #00ff73;
+  box-shadow: 0 0 5px rgba(0,255,120,0.3);
+}
+#filtroFechas button {
+  background: linear-gradient(135deg, #004d26, #00ff73);
+  border: none;
+  color: #0a0a0a;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.4rem 1rem;
+  transition: all 0.2s ease;
+}
+#filtroFechas button:hover {
+  background: linear-gradient(135deg, #00ff73, #008f47);
+}
+input[type="date"] {
+  position: relative;
+  color-scheme: dark;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(44%) sepia(99%) saturate(403%) hue-rotate(86deg) brightness(92%) contrast(95%);
+  cursor: pointer;
+}
+input[type="date"]:hover::-webkit-calendar-picker-indicator {
+  transform: scale(1.15);
+  transition: transform 0.2s ease;
+}
+</style>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h1 class="h2 text-success d-flex align-items-center gap-2">
+      <i class="bi bi-journal-text"></i> Historial de Ventas
+    </h1>
+  </div>
+
+  <div class="mb-4 text-center">
+    <form id="filtroFechas" class="d-inline-flex align-items-end gap-3 flex-wrap justify-content-center">
+      <div>
+        <label class="form-label fw-semibold mb-1">Desde:</label>
+        <input type="date" id="fechaInicio" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label fw-semibold mb-1">Hasta:</label>
+        <input type="date" id="fechaFin" class="form-control form-control-sm">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-success btn-sm px-3">
+          <i class="bi bi-funnel"></i> Aplicar
+        </button>
+        <button type="button" id="btnLimpiar" class="btn btn-success btn-sm px-3">Quitar filtro</button>
+      </div>
+    </form>
+    <div class="d-inline-flex gap-2">
+      <button id="btnExcel" class="btn btn-outline-info btn-sm px-3">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Descargar Excel
+      </button>
+    </div>
+  </div>
+
+    <div class="card-body table-container">
+      <table class="tabla-oscura">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Cajero</th>
+            <th>Método de Pago</th>
+            <th>Total (S/)</th>
+            <th>Fecha</th>
+            <th>Detalles</th>
+          </tr>
+        </thead>
+        <tbody id="tablaVentas">
+          <% if (ventas && ventas.length > 0) { %>
+            <% ventas.sort((a, b) => new Date(b.fechaVenta) - new Date(a.fechaVenta)); %>
+            <% ventas.forEach((v, i) => { %>
+              <tr>
+                <td><%= i + 1 %></td>
+                <td><%= v.cliente || '-' %></td>
+                <td><%= v.cajero || '-' %></td>
+                <td class="text-capitalize"><%= v.metodoPago %></td>
+                <td>S/ <%= v.total.toFixed(2) %></td>
+                <td><%= new Date(v.fechaVenta).toLocaleString() %></td>
+                <td>
+                  <button 
+                    class="btn btn-sm btn-outline-info"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#modalDetallesVenta"
+                    data-venta='<%- JSON.stringify(v) %>'>
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="7" class="py-4 text-muted">No hay ventas registradas.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <br> <br>
+</main>
+
+<div class="modal fade" id="modalDetallesVenta" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5><i class="bi bi-info-circle me-2"></i> Detalles de la Venta</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4 py-3">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Cliente:</dt> <dd class="col-sm-8" id="detalleCliente"></dd>
+          <dt class="col-sm-4">Cajero:</dt> <dd class="col-sm-8" id="detalleCajero"></dd>
+          <dt class="col-sm-4">Método de Pago:</dt> <dd class="col-sm-8" id="detalleMetodoPago"></dd>
+          <dt class="col-sm-4">Fecha de Venta:</dt> <dd class="col-sm-8" id="detalleFechaVenta"></dd>
+          <dt class="col-sm-4">Total:</dt> <dd class="col-sm-8" id="detalleTotal"></dd>
+          <dt class="col-sm-12 mt-3">Productos:</dt>
+          <dd class="col-sm-12" id="detalleProductos"></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modalDetalles = document.getElementById('modalDetallesVenta');
+  if (modalDetalles) {
+    modalDetalles.addEventListener('show.bs.modal', event => {
+      const button = event.relatedTarget;
+      const venta = JSON.parse(button.getAttribute('data-venta'));
+
+      const set = (id, val) => document.getElementById(id).textContent = val || '-';
+
+      set('detalleCliente', venta.cliente || '-');
+      set('detalleCajero', venta.cajero || '-');
+      set('detalleMetodoPago', venta.metodoPago || '-');
+      set('detalleFechaVenta', new Date(venta.fechaVenta).toLocaleString());
+      set('detalleTotal', `S/ ${venta.total?.toFixed(2)}`);
+
+      const contenedor = document.getElementById('detalleProductos');
+      contenedor.innerHTML = '';
+      venta.productos?.forEach(p => {
+        const item = document.createElement('div');
+        item.textContent = `${p.cantidad} × ${p.producto.nombre || p.producto} — S/ ${p.subtotal.toFixed(2)}`;
+        contenedor.appendChild(item);
+      });
+    });
+  }
+
+  const filtroForm = document.getElementById('filtroFechas');
+  const inicioInput = document.getElementById('fechaInicio');
+  const finInput = document.getElementById('fechaFin');
+  const btnLimpiar = document.getElementById('btnLimpiar');
+
+  const params = new URLSearchParams(window.location.search);
+  const inicio = params.get('inicio');
+  const fin = params.get('fin');
+
+  if (inicio) inicioInput.value = inicio;
+  if (fin) finInput.value = fin;
+
+  filtroForm.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const query = new URLSearchParams();
+    if (inicioInput.value) query.append('inicio', inicioInput.value);
+    if (finInput.value) query.append('fin', finInput.value);
+
+    const destino = query.toString()
+      ? `/admin/ventas?${query.toString()}`
+      : `/admin/ventas`;
+
+    window.location.href = destino;
+  });
+
+  btnLimpiar.addEventListener('click', () => {
+    window.location.href = '/admin/ventas';
+  });
+});
+const btnExcel = document.getElementById('btnExcel');
+
+btnExcel.addEventListener('click', () => {
+  const inicio = document.getElementById('fechaInicio').value;
+  const fin = document.getElementById('fechaFin').value;
+  const query = new URLSearchParams();
+  if (inicio) query.append('inicio', inicio);
+  if (fin) query.append('fin', fin);
+
+  window.open(`/admin/ventas/reporte/excel?${query.toString()}`, '_blank');
+});
+</script>
+
+

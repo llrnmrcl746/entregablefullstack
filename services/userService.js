@@ -14,12 +14,10 @@ class UserService {
         return await User.find();
     }
 
-    // Actualizar usando filtro por _id
     async update(id, data) {
         return await User.findByIdAndUpdate({ _id: id }, data, { new: true });
     }
 
-    // Eliminar usando filtro por _id
     async delete(id) {
         return await User.deleteOne({ _id: id });
     }

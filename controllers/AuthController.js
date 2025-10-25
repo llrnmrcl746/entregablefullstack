@@ -4,11 +4,9 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const authService = new AuthService();
 
-// ⚙️ Configuración de cifrado
 const ALGORITHM = 'aes-256-cbc';
 const IV_LENGTH = 16;
 
-// 🔒 Funciones para encriptar / desencriptar token
 function encryptToken(token) {
   const key = crypto.createHash('sha256').update(process.env.COOKIE_SECRET).digest();
   const iv = crypto.randomBytes(IV_LENGTH);
@@ -28,70 +26,109 @@ function decryptToken(encryptedToken) {
   return decrypted;
 }
 
-// 🧩 Registro
 exports.register = async (req, res) => {
   try {
     const newUser = await authService.register(req.body);
-    res.status(201).json({ mensaje: "Usuario registrado ✅" });
+    res.status(201).json({ mensaje: "Usuario registrado correctamente" });
   } catch (error) {
     console.error("Error en registro:", error);
-    res.status(500).json({ error: error.message });
+
+    if (error.code === 11000) {
+      return res.status(400).json({ error: "El correo ya está registrado" });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: "Datos inválidos o incompletos" });
+    }
+
+    res.status(500).json({ error: "Error al registrar usuario" });
   }
 };
 
-// 🔑 Login
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await authService.filterByEmail(email);
-    if (!user) return res.status(404).json({ success: false, mensaje: "Usuario no encontrado ❌" });
+
+    if (!user) 
+      return res.status(404).json({ success: false, mensaje: "Usuario no encontrado" });
 
     const passwordMatch = bcrypt.compareSync(password, user.password);
-    if (!passwordMatch) return res.status(401).json({ success: false, mensaje: "Contraseña incorrecta ❌" });
+    if (!passwordMatch) 
+      return res.status(401).json({ success: false, mensaje: "Contraseña incorrecta" });
 
-    // ⚠️ No incluyas datos sensibles dentro del token
-    const tokenPayload = { id: user._id, email: user.email, role: user.role };
-    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, { expiresIn: '30s' }); // expira en 30 segundos
+    const payload = { id: user._id, email: user.email, role: user.role };
+    const accessToken = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign(payload, process.env.JWT_SECRET_REFRESH, { expiresIn: '1h' });
+    const encryptedAccess = encryptToken(accessToken);
 
-    // 🔒 Encriptar el token antes de guardarlo en la cookie
-    const encryptedToken = encryptToken(token);
-
-    // 🍪 Guardar cookie segura (expira en 30 segundos)
-    res.cookie('token', encryptedToken, {
+    res.cookie('token', encryptedAccess, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
       sameSite: 'Strict',
-      maxAge: 30 * 1000, // 30 segundos
+      maxAge: 15 * 60 * 1000,
     });
 
-    // ✅ Devolver JSON para que el frontend haga el redirect
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      maxAge: 60 * 60 * 1000, 
+    });
+
+    let redirectUrl = '/auth/welcome';
+    if(user.role === 'cajero') redirectUrl = '/cajero/dashboard';
+
     res.json({
       success: true,
-      mensaje: "Inicio de sesión exitoso ✅",
-      redirect: "/auth/welcome"
+      mensaje: "Inicio de sesión exitoso",
+      redirect: redirectUrl
     });
 
   } catch (error) {
     console.error("Error en login:", error);
-    res.status(500).json({ success: false, error: "Error interno del servidor ❌" });
+    res.status(500).json({ success: false, error: "Error interno del servidor" });
   }
 };
 
-// 🚪 Logout
 exports.logout = (req, res) => {
-  res.clearCookie('token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'Strict',
-  });
-  res.redirect('/login');
+  res.clearCookie('token');
+  res.clearCookie('refreshToken');
+  res.redirect('/auth/login');
 };
 
-// 🏠 Página Welcome
 exports.welcome = (req, res) => {
   const { email, role } = req.user;
-  res.render('auth/welcome', { email, role });
+  res.render('admin/dashboard', { email, role });
 };
 
-// 🔓 Exportar también la desencriptación para middleware
+exports.refresh = async (req, res) => {
+  const refreshToken = req.cookies?.refreshToken;
+  if (!refreshToken)
+    return res.status(401).json({ success: false, mensaje: "No hay refresh token" });
+
+  try {
+    const userData = jwt.verify(refreshToken, process.env.JWT_SECRET_REFRESH);
+    const newAccess = jwt.sign(
+      { id: userData.id, email: userData.email, role: userData.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '15m' }
+    );
+
+    const encrypted = encryptToken(newAccess);
+    res.cookie('token', encrypted, {
+      httpOnly: true,
+      sameSite: 'Strict',
+      maxAge: 15 * 60 * 1000,
+    });
+
+    res.json({ success: true, mensaje: "Token renovado" });
+  } catch (err) {
+    console.error("Error al refrescar token:", err);
+    res.status(403).json({ success: false, mensaje: "Refresh token inválido o expirado" });
+  }
+};
+
+exports.checkToken = (req, res) => {
+  res.json({ success: true, message: "Token válido" });
+};
+
 exports.decryptToken = decryptToken;
